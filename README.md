@@ -22,3 +22,36 @@ Run `python app\main.py` from the project folder whenever you want to start the 
 ```powershell
 python -m pytest
 ```
+
+## Run in a container
+
+```powershell
+docker build -t devops-hub:local .
+docker run --rm -p 8000:8000 devops-hub:local
+```
+
+The image uses a multi-stage build, runs as a non-root user and serves the app with gunicorn.
+
+## Roadmap: production platform on AWS EKS (in progress)
+
+This app is the workload for a production-style platform. It's being built in stages:
+
+| Stage | What | Status |
+|---|---|---|
+| 1 | Production container (multi-stage, non-root, gunicorn) | ✅ |
+| 2 | Terraform: VPC, EKS, ECR, RDS, with separate `dev` and `prod` state | ⏳ |
+| 3 | Kubernetes with Helm: probes, resource limits, HPA, ingress via the AWS Load Balancer Controller | ⏳ |
+| 4 | CI with GitHub Actions: test → build → Trivy scan → push to ECR | ⏳ |
+| 5 | CD with Argo CD (GitOps): dev syncs automatically, prod after an approved PR | ⏳ |
+| 6 | Secrets (Secrets Manager + External Secrets, IRSA) and monitoring | ⏳ |
+
+Planned layout:
+
+```
+app/            Flask application
+tests/          pytest suite
+infra/          Terraform modules and envs/{dev,prod}
+charts/         Helm chart for the app
+gitops/         Argo CD applications per environment
+.github/        CI workflows
+```

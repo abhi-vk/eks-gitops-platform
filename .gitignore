@@ -5,3 +5,16 @@ venv/
 *.py[cod]
 .env
 /docs/
+
+# Terraform: never commit state (can hold secrets) or provider binaries
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+*.auto.tfvars
+override.tf
+override.tf.json
+# kubeconfig files
+kubeconfig*
+*.kubeconfig

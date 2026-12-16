@@ -1,0 +1,16 @@
+# Keep the image small and avoid leaking local files into it
+.git
+.github
+.venv
+venv
+__pycache__
+*.py[cod]
+.pytest_cache
+tests
+infra
+k8s
+docs
+.env
+*.md
+Dockerfile
+.dockerignore
