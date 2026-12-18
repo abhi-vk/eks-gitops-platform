@@ -34,7 +34,7 @@ def create_app(overrides: dict | None = None) -> Flask:
         region=app.config["AWS_REGION"],
         endpoint_url=app.config["S3_ENDPOINT_URL"],
         auto_create_bucket=app.config["S3_AUTO_CREATE_BUCKET"],
-        # Local runs need MinIO (docker compose). On AWS (APP_ENV dev/prod) real S3 is used.
+        # Local runs need the S3 stand-in from docker compose. On AWS (APP_ENV dev/prod) real S3 is used.
         enabled=bool(app.config["S3_ENDPOINT_URL"]) or app.config["APP_ENV"] != "local",
     )
 

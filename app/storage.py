@@ -1,7 +1,7 @@
-"""Attachment storage in S3 (or MinIO locally, which speaks the same API).
+"""Attachment storage in S3 (or a local S3-compatible server such as SeaweedFS).
 
 Credentials are never passed in here. boto3 finds them itself:
-- locally: AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY env vars (MinIO dummies)
+- locally: AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY env vars (dummy values)
 - on EKS:  IRSA. The pod's service account maps to an IAM role, and boto3
            picks up short-lived credentials automatically. No keys in the cluster.
 """
@@ -14,7 +14,7 @@ class S3Storage:
     def __init__(self, bucket: str, region: str, endpoint_url: str | None = None,
                  auto_create_bucket: bool = False, enabled: bool = True):
         self.bucket = bucket
-        # False when running locally without MinIO, so a plain `python -m app.main`
+        # False when running locally without an S3 server, so a plain `python -m app.main`
         # never falls back to your real AWS credentials (~/.aws) by accident.
         self.enabled = enabled
         self.region = region
@@ -29,7 +29,7 @@ class S3Storage:
         if self._client is None:
             options = {"retries": {"max_attempts": 3, "mode": "standard"}}
             if self.endpoint_url:
-                options["s3"] = {"addressing_style": "path"}  # MinIO needs path-style URLs
+                options["s3"] = {"addressing_style": "path"}  # local S3 servers need path-style URLs
             self._client = boto3.client(
                 "s3",
                 region_name=self.region,

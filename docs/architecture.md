@@ -132,7 +132,7 @@ flowchart LR
 |---|---|---|---|
 | Where | laptop: docker-compose / kind | EKS, namespace `dev` | EKS, namespace `prod` |
 | Database | Postgres container | RDS database `incidents_dev` | RDS database `incidents_prod` |
-| Files | MinIO | S3 bucket `…-dev` | S3 bucket `…-prod` |
+| Files | SeaweedFS (S3 API) | S3 bucket `…-dev` | S3 bucket `…-prod` |
 | IAM role (IRSA) | – | dev role → dev bucket only | prod role → prod bucket only |
 | Deploys | manual | automatic on merge | PR + approval |
 | Replicas | 1 | 1 | 2+, spread across AZs |

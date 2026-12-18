@@ -55,7 +55,7 @@ def _choice(data: dict, field: str, choices: tuple, default: str | None = None) 
     return value
 
 
-STORAGE_OFF = ("attachments need object storage: run with docker compose (MinIO) "
+STORAGE_OFF = ("attachments need object storage: run with docker compose "
                "or on AWS (S3)")
 
 
