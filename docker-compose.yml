@@ -1,0 +1,80 @@
+# Local stack: the same app image that runs on EKS, with local stand-ins
+#   Postgres container  -> stands in for RDS
+#   SeaweedFS container -> stands in for S3 (speaks the same S3 API)
+#
+# Start:  docker compose up --build
+# Open:   http://localhost:8000
+# Demo data (once):  docker compose exec app python -m app.seed
+# Stop:   docker compose down      (add -v to also delete the data volumes)
+#
+# Every password below is a LOCAL-ONLY dummy value. On AWS, real secrets come
+# from Secrets Manager via External Secrets, and S3 access comes from IRSA.
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: incidents
+      POSTGRES_USER: incidents
+      POSTGRES_PASSWORD: local-dev-only
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U incidents -d incidents"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  s3:
+    # Local S3 stand-in only; never used on AWS. SeaweedFS with its S3 API
+    # (port 8333 inside the network). No credentials configured, so it
+    # accepts the dummy keys the app sends. (MinIO no longer publishes
+    # free images, which is why this isn't MinIO.)
+    image: chrislusf/seaweedfs:latest
+    command: server -dir=/data -s3
+    volumes:
+      - s3data:/data
+    ports:
+      - "8888:8888"   # SeaweedFS file browser, to see the uploaded files
+
+  # Runs the database migrations once, then exits. The app waits for it.
+  # On EKS the same idea is a Kubernetes Job that runs before the new version.
+  migrate:
+    build: .
+    image: incident-tracker:local
+    command: ["alembic", "upgrade", "head"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://incidents:local-dev-only@db:5432/incidents
+    depends_on:
+      db:
+        condition: service_healthy
+
+  app:
+    build: .
+    image: incident-tracker:local
+    ports:
+      - "8000:8000"
+    environment:
+      APP_ENV: local
+      APP_VERSION: local-build
+      DATABASE_URL: postgresql+psycopg://incidents:local-dev-only@db:5432/incidents
+      S3_BUCKET: incident-attachments
+      S3_ENDPOINT_URL: http://s3:8333
+      S3_AUTO_CREATE_BUCKET: "true"
+      AWS_REGION: ap-southeast-2
+      AWS_ACCESS_KEY_ID: local-dev-only
+      AWS_SECRET_ACCESS_KEY: local-dev-only-secret
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      s3:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/ready')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  pgdata:
+  s3data:

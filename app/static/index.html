@@ -1,247 +1,110 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f6f7fb">
-    <meta name="description" content="A practical, beginner-friendly roadmap through the tools and ideas behind modern DevOps.">
-    <title>DevOps Journey — your practical learning map</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%99%EF%B8%8F%3C/text%3E%3C/svg%3E">
-    <link rel="stylesheet" href="/static/styles.css">
-    <script src="/static/app.js" defer></script>
-  </head>
-  <body>
-    <div class="app-shell">
-      <aside class="sidebar" aria-label="Main navigation">
-        <a class="brand" href="#home" aria-label="DevOps Journey home">
-          <span class="brand-mark">↗</span>
-          <span>devops<span class="brand-light">.journey</span></span>
-        </a>
-        <div class="side-label">YOUR WORKSPACE</div>
-        <nav class="side-nav">
-          <a class="nav-link active" href="#home"><span>⌂</span> Overview</a>
-          <a class="nav-link" href="#roadmap"><span>◷</span> Learning path</a>
-          <a class="nav-link" href="#toolkit"><span>▦</span> Tool library</a>
-          <a class="nav-link" href="#references"><span>↗</span> Official resources</a>
-        </nav>
-        <div class="sidebar-divider"></div>
-        <div class="side-label">THE JOURNEY</div>
-        <a class="journey-link" href="#toolkit"><span class="journey-dot dot-blue"></span> Build &amp; test</a>
-        <a class="journey-link" href="#toolkit"><span class="journey-dot dot-purple"></span> Package &amp; ship</a>
-        <a class="journey-link" href="#toolkit"><span class="journey-dot dot-green"></span> Deploy &amp; run</a>
-        <div class="sidebar-note">
-          <span class="note-icon">✳</span>
-          <strong>Learn by doing</strong>
-          <p>Each topic includes the why, the what, a hands-on starting point, and official docs.</p>
-        </div>
-        <div class="sidebar-foot"><span class="status-dot"></span> A practical learning map</div>
-      </aside>
-
-      <main class="main-content" id="home">
-        <header class="topbar">
-          <div class="breadcrumbs">Workspace <span>/</span> <strong>Overview</strong></div>
-          <div class="topbar-right">
-            <label class="search-box">
-              <span aria-hidden="true">⌕</span>
-              <input id="search-input" type="search" placeholder="Search tools or topics..." autocomplete="off" aria-label="Search tools or topics">
-              <kbd>/</kbd>
-            </label>
-            <a class="github-link" href="https://github.com/abhi-vk/WebApp_Devops_Implementation" target="_blank" rel="noopener noreferrer" aria-label="Open this project's GitHub repository">↗</a>
-          </div>
-        </header>
-
-        <div class="page-wrap">
-          <section class="hero" aria-labelledby="hero-title">
-            <div class="hero-copy">
-              <div class="eyebrow"><span class="eyebrow-dot"></span> YOUR DEVOPS FIELD GUIDE</div>
-              <h1 id="hero-title">Your DevOps journey,<br><span>mapped out.</span></h1>
-              <p class="hero-description">Understand how code travels from your laptop to production. A friendly, hands-on guide to the tools, practices, and ideas that bring it all together.</p>
-              <div class="hero-actions">
-                <a class="button button-primary" href="#roadmap">Explore the learning path <span>→</span></a>
-                <a class="button button-quiet" href="#toolkit">Browse the toolkit</a>
-              </div>
-              <div class="hero-proof"><span class="proof-avatars"><i>⌘</i><i>⌁</i><i>⚙</i></span><span>Built around <strong>real workflows</strong> &amp; official docs</span></div>
-            </div>
-            <div class="hero-art" aria-hidden="true">
-              <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
-              <div class="orbit-label label-top">SHIP WITH CONFIDENCE</div>
-              <div class="orbit-label label-bottom">PLAN · BUILD · RUN</div>
-              <div class="planet"><span>⌘</span></div>
-              <div class="float-icon float-git">⌘</div>
-              <div class="float-icon float-docker">🐳</div>
-              <div class="float-icon float-kube">☸</div>
-              <div class="float-icon float-cloud">☁</div>
-              <div class="art-spark spark-one">✳</div><div class="art-spark spark-two">✦</div>
-            </div>
-          </section>
-
-          <section class="stats-row" aria-label="Learning hub at a glance">
-            <article class="stat-card">
-              <span class="stat-icon stat-violet">▤</span>
-              <div><span class="stat-label">LEARNING MODULES</span><strong>12 <small>practical topics</small></strong></div>
-              <span class="stat-spark">↗</span>
-            </article>
-            <article class="stat-card">
-              <span class="stat-icon stat-mint">◎</span>
-              <div><span class="stat-label">YOUR PROGRESS</span><strong id="progress-label">0% <small>keep the momentum</small></strong></div>
-              <div class="mini-progress"><span id="mini-progress-fill"></span></div>
-            </article>
-            <article class="stat-card">
-              <span class="stat-icon stat-orange">↗</span>
-              <div><span class="stat-label">TRUSTED REFERENCES</span><strong>Official <small>docs &amp; guides</small></strong></div>
-              <span class="stat-spark">↗</span>
-            </article>
-          </section>
-
-          <section class="roadmap-section" id="roadmap">
-            <div class="section-heading">
-              <div><div class="eyebrow eyebrow-dark">A CLEAR WAY FORWARD</div><h2>Follow the flow</h2><p>Learn the pieces in the order they fit together. No magic jumps.</p></div>
-              <span class="section-counter">01 — 04</span>
-            </div>
-            <div class="flow-grid">
-              <a class="flow-card flow-one" href="#tool-git"><span class="flow-number">01</span><span class="flow-symbol">⌘</span><span class="flow-title">Plan &amp; commit</span><span class="flow-copy">Version your code and work together.</span><span class="flow-next">Git · GitHub <b>↗</b></span></a>
-              <a class="flow-card flow-two" href="#tool-ci"><span class="flow-number">02</span><span class="flow-symbol">⚡</span><span class="flow-title">Build &amp; test</span><span class="flow-copy">Get fast feedback on every change.</span><span class="flow-next">CI · GitHub Actions <b>↗</b></span></a>
-              <a class="flow-card flow-three" href="#tool-docker"><span class="flow-number">03</span><span class="flow-symbol">🐳</span><span class="flow-title">Package &amp; ship</span><span class="flow-copy">Build a portable container image.</span><span class="flow-next">Docker · Registry <b>↗</b></span></a>
-              <a class="flow-card flow-four" href="#tool-kubernetes"><span class="flow-number">04</span><span class="flow-symbol">☸</span><span class="flow-title">Deploy &amp; improve</span><span class="flow-copy">Run, observe, and continuously improve.</span><span class="flow-next">Kubernetes · GitOps <b>↗</b></span></a>
-            </div>
-          </section>
-
-          <section class="toolkit-section" id="toolkit">
-            <div class="section-heading toolkit-heading">
-              <div><div class="eyebrow eyebrow-dark">THE DEVOPS TOOLKIT</div><h2>Know your building blocks</h2><p>For every tool: what it is, why teams use it, and a good first step.</p></div>
-              <a class="text-link" href="#references">Browse official docs <span>→</span></a>
-            </div>
-            <div class="filter-row" role="group" aria-label="Filter learning modules">
-              <button class="filter-chip selected" data-filter="all" type="button">All topics <span>12</span></button>
-              <button class="filter-chip" data-filter="foundation" type="button">Foundations</button>
-              <button class="filter-chip" data-filter="delivery" type="button">Build &amp; ship</button>
-              <button class="filter-chip" data-filter="platform" type="button">Platform</button>
-              <button class="filter-chip" data-filter="operate" type="button">Operate</button>
-            </div>
-            <p class="search-status" id="search-status" aria-live="polite"></p>
-
-            <div class="module-grid" id="module-grid">
-              <article class="module-card" id="tool-git" data-category="foundation" data-search="git github version control branches collaboration commits">
-                <div class="module-top"><span class="module-icon icon-git">⌘</span><span class="module-tag">FOUNDATIONS</span><button class="complete-button" type="button" aria-label="Mark Git foundations complete" aria-pressed="false">✓</button></div>
-                <h3>Git &amp; collaboration</h3><p class="module-lead">A reliable history for every change.</p>
-                <div class="module-detail"><strong>What</strong><p>Git records changes as commits; GitHub hosts repositories and supports team collaboration.</p></div>
-                <div class="module-detail"><strong>Why</strong><p>Review changes, work on branches, and keep a traceable source of truth for your project.</p></div>
-                <div class="module-detail how-detail"><strong>Try it</strong><p>Create a branch, commit a small change, open a pull request, and merge it.</p></div>
-                <a class="doc-link" href="https://git-scm.com/docs/gittutorial" target="_blank" rel="noopener noreferrer">Git official tutorial <span>↗</span></a>
-              </article>
-
-              <article class="module-card" id="tool-ci" data-category="delivery" data-search="continuous integration continuous delivery ci cd github actions workflow tests">
-                <div class="module-top"><span class="module-icon icon-ci">⚡</span><span class="module-tag tag-blue">BUILD &amp; SHIP</span><button class="complete-button" type="button" aria-label="Mark CI and GitHub Actions complete" aria-pressed="false">✓</button></div>
-                <h3>CI/CD &amp; GitHub Actions</h3><p class="module-lead">Automate the boring, catch issues early.</p>
-                <div class="module-detail"><strong>What</strong><p>CI runs integration and checks frequently; CD automates the path to releasing software. Actions runs repository workflows.</p></div>
-                <div class="module-detail"><strong>Why</strong><p>Small changes and automated checks give fast feedback and make releases repeatable.</p></div>
-                <div class="module-detail how-detail"><strong>Try it</strong><p>Run your Python tests on every pull request, then add a separate deployment workflow.</p></div>
-                <a class="doc-link" href="https://docs.github.com/en/actions/get-started/understand-github-actions" target="_blank" rel="noopener noreferrer">GitHub Actions docs <span>↗</span></a>
-              </article>
-
-              <article class="module-card" id="tool-docker" data-category="delivery" data-search="docker containers containerization image multi-stage build">
-                <div class="module-top"><span class="module-icon icon-docker">🐳</span><span class="module-tag tag-blue">BUILD &amp; SHIP</span><button class="complete-button" type="button" aria-label="Mark Docker complete" aria-pressed="false">✓</button></div>
-                <h3>Docker &amp; containers</h3><p class="module-lead">Package your app and its runtime together.</p>
-                <div class="module-detail"><strong>What</strong><p>A container image packages an application and the pieces it needs; a container is a running instance.</p></div>
-                <div class="module-detail"><strong>Why</strong><p>Consistent images help reduce differences between a laptop, CI runner, and production.</p></div>
-                <div class="module-detail how-detail"><strong>Try it</strong><p>Containerize this Flask app, run its health check, then use a multi-stage build to slim the final image.</p></div>
-                <a class="doc-link" href="https://docs.docker.com/build/building/multi-stage/" target="_blank" rel="noopener noreferrer">Docker multi-stage builds <span>↗</span></a>
-              </article>
-
-              <article class="module-card" id="tool-kubernetes" data-category="platform" data-search="kubernetes k8s cluster manifests pods deployments services orchestration">
-                <div class="module-top"><span class="module-icon icon-kube">☸</span><span class="module-tag tag-purple">PLATFORM</span><button class="complete-button" type="button" aria-label="Mark Kubernetes complete" aria-pressed="false">✓</button></div>
-                <h3>Kubernetes fundamentals</h3><p class="module-lead">Describe the desired state; let the platform reconcile it.</p>
-                <div class="module-detail"><strong>What</strong><p>Kubernetes orchestrates containerized workloads. Deployments manage replicas; Services provide stable network access.</p></div>
-                <div class="module-detail"><strong>Why</strong><p>It helps manage rollouts, recovery, scaling, and service discovery across a cluster.</p></div>
-                <div class="module-detail how-detail"><strong>Try it</strong><p>Apply a Deployment and Service manifest, then inspect them with kubectl get and kubectl describe.</p></div>
-                <a class="doc-link" href="https://kubernetes.io/docs/concepts/overview/" target="_blank" rel="noopener noreferrer">Kubernetes concepts <span>↗</span></a>
-              </article>
-
-              <article class="module-card" id="tool-cluster" data-category="platform" data-search="cluster creation setup cloud infrastructure terraform infrastructure as code">
-                <div class="module-top"><span class="module-icon icon-infra">⌘</span><span class="module-tag tag-purple">PLATFORM</span><button class="complete-button" type="button" aria-label="Mark infrastructure and clusters complete" aria-pressed="false">✓</button></div>
-                <h3>Infrastructure &amp; clusters</h3><p class="module-lead">Build the foundation your workloads run on.</p>
-                <div class="module-detail"><strong>What</strong><p>A Kubernetes cluster has a control plane and worker nodes. Managed services or self-managed setups provide that cluster.</p></div>
-                <div class="module-detail"><strong>Why</strong><p>Choosing a local, managed-cloud, or self-managed cluster changes the cost and operations you own.</p></div>
-                <div class="module-detail how-detail"><strong>Try it</strong><p>Start locally to learn kubectl; next, provision a small test environment with infrastructure as code.</p></div>
-                <a class="doc-link" href="https://kubernetes.io/docs/concepts/cluster-administration/" target="_blank" rel="noopener noreferrer">Kubernetes cluster planning <span>↗</span></a>
-                <a class="doc-link doc-link-secondary" href="https://developer.hashicorp.com/terraform/tutorials" target="_blank" rel="noopener noreferrer">Terraform tutorials <span>↗</span></a>
-              </article>
-
-              <article class="module-card" id="tool-helm" data-category="platform" data-search="helm charts templates values multiple environments kubernetes packages">
-                <div class="module-top"><span class="module-icon icon-helm">⎈</span><span class="module-tag tag-purple">PLATFORM</span><button class="complete-button" type="button" aria-label="Mark Helm complete" aria-pressed="false">✓</button></div>
-                <h3>Helm &amp; environments</h3><p class="module-lead">Package Kubernetes resources as reusable charts.</p>
-                <div class="module-detail"><strong>What</strong><p>A chart groups Kubernetes resources and configurable values into a versioned package; a release is an installed chart.</p></div>
-                <div class="module-detail"><strong>Why</strong><p>Reuse one application chart while supplying different values for development, staging, and production.</p></div>
-                <div class="module-detail how-detail"><strong>Try it</strong><p>Template your app's Deployment and Service, then render the chart with development and production values.</p></div>
-                <a class="doc-link" href="https://helm.sh/docs/intro/using_helm/" target="_blank" rel="noopener noreferrer">Helm guide <span>↗</span></a>
-              </article>
-
-              <article class="module-card" id="tool-argocd" data-category="delivery" data-search="argo cd argocd gitops continuous delivery kubernetes sync source truth">
-                <div class="module-top"><span class="module-icon icon-argo">◉</span><span class="module-tag tag-blue">BUILD &amp; SHIP</span><button class="complete-button" type="button" aria-label="Mark Argo CD and GitOps complete" aria-pressed="false">✓</button></div>
-                <h3>GitOps &amp; Argo CD</h3><p class="module-lead">Let Git describe what should be running.</p>
-                <div class="module-detail"><strong>What</strong><p>Argo CD is a declarative delivery tool that compares Git's desired configuration with live Kubernetes state.</p></div>
-                <div class="module-detail"><strong>Why</strong><p>Git-backed changes are reviewable and auditable; drift between desired and live state is visible.</p></div>
-                <div class="module-detail how-detail"><strong>Try it</strong><p>Point an Argo CD application at a demo config repo and watch it sync to a test cluster.</p></div>
-                <a class="doc-link" href="https://argo-cd.readthedocs.io/en/stable/" target="_blank" rel="noopener noreferrer">Argo CD documentation <span>↗</span></a>
-              </article>
-
-              <article class="module-card" id="tool-ingress" data-category="platform" data-search="ingress ingress controller gateway api http https routing expose application cluster">
-                <div class="module-top"><span class="module-icon icon-network">⇄</span><span class="module-tag tag-purple">PLATFORM</span><button class="complete-button" type="button" aria-label="Mark traffic routing complete" aria-pressed="false">✓</button></div>
-                <h3>Ingress &amp; traffic routing</h3><p class="module-lead">Give outside traffic a route into your app.</p>
-                <div class="module-detail"><strong>What</strong><p>An Ingress describes HTTP(S) routing rules; an Ingress controller implements them. A controller is required for Ingress to work.</p></div>
-                <div class="module-detail"><strong>Why</strong><p>Route hostnames and URL paths to cluster Services and commonly terminate TLS at the edge.</p></div>
-                <div class="module-detail how-detail"><strong>Try it</strong><p>Expose a test app through a controller. Note: Kubernetes Ingress is frozen; review Gateway API for new designs.</p></div>
-                <a class="doc-link" href="https://kubernetes.io/docs/concepts/services-networking/ingress/" target="_blank" rel="noopener noreferrer">Kubernetes Ingress &amp; Gateway note <span>↗</span></a>
-              </article>
-
-              <article class="module-card" id="tool-dns" data-category="operate" data-search="dns domain mapping records hostname domain name ip address">
-                <div class="module-top"><span class="module-icon icon-dns">◎</span><span class="module-tag tag-green">OPERATE</span><button class="complete-button" type="button" aria-label="Mark DNS and domains complete" aria-pressed="false">✓</button></div>
-                <h3>DNS &amp; your domain</h3><p class="module-lead">Make a friendly name find your application.</p>
-                <div class="module-detail"><strong>What</strong><p>DNS translates domain names into records that direct clients toward the right network destination.</p></div>
-                <div class="module-detail"><strong>Why</strong><p>A domain gives users a stable, memorable address even when infrastructure changes behind it.</p></div>
-                <div class="module-detail how-detail"><strong>Try it</strong><p>Map a test subdomain to your ingress endpoint with the appropriate DNS record; allow time for propagation.</p></div>
-                <a class="doc-link" href="https://developers.cloudflare.com/dns/" target="_blank" rel="noopener noreferrer">Cloudflare DNS docs <span>↗</span></a>
-              </article>
-
-              <article class="module-card" id="tool-observability" data-category="operate" data-search="observability monitoring metrics logs traces prometheus alerts reliability">
-                <div class="module-top"><span class="module-icon icon-observe">◉</span><span class="module-tag tag-green">OPERATE</span><button class="complete-button" type="button" aria-label="Mark monitoring and observability complete" aria-pressed="false">✓</button></div>
-                <h3>Monitoring &amp; observability</h3><p class="module-lead">Understand what your system is telling you.</p>
-                <div class="module-detail"><strong>What</strong><p>Metrics, logs, and traces offer complementary signals; Prometheus collects and stores time-series metrics.</p></div>
-                <div class="module-detail"><strong>Why</strong><p>Useful signals help you spot failures, understand impact, and decide whether a change improved reliability.</p></div>
-                <div class="module-detail how-detail"><strong>Try it</strong><p>Collect app and cluster metrics, create one useful alert, and practice tracing a simple failure.</p></div>
-                <a class="doc-link" href="https://prometheus.io/docs/introduction/overview/" target="_blank" rel="noopener noreferrer">Prometheus overview <span>↗</span></a>
-              </article>
-
-              <article class="module-card" id="tool-security" data-category="operate" data-search="security secrets least privilege containers kubernetes supply chain">
-                <div class="module-top"><span class="module-icon icon-security">⬡</span><span class="module-tag tag-green">OPERATE</span><button class="complete-button" type="button" aria-label="Mark DevSecOps and security complete" aria-pressed="false">✓</button></div>
-                <h3>Security &amp; safe delivery</h3><p class="module-lead">Build security into the workflow, not on at the end.</p>
-                <div class="module-detail"><strong>What</strong><p>Protect credentials, limit permissions, scan dependencies and images, and keep deployment access controlled.</p></div>
-                <div class="module-detail"><strong>Why</strong><p>Automation is powerful; least privilege and careful secret handling help reduce the blast radius of mistakes.</p></div>
-                <div class="module-detail how-detail"><strong>Try it</strong><p>Use a GitHub Actions secret instead of a hard-coded token, and grant the workflow only the permissions it needs.</p></div>
-                <a class="doc-link" href="https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions" target="_blank" rel="noopener noreferrer">GitHub Actions security <span>↗</span></a>
-              </article>
-
-              <article class="module-card" id="tool-e2e" data-category="delivery" data-search="end to end ci cd pipeline continuous delivery deployment release demonstration">
-                <div class="module-top"><span class="module-icon icon-e2e">↗</span><span class="module-tag tag-blue">BUILD &amp; SHIP</span><button class="complete-button" type="button" aria-label="Mark end-to-end project complete" aria-pressed="false">✓</button></div>
-                <h3>Put it all together</h3><p class="module-lead">Turn the pieces into one demonstrable delivery flow.</p>
-                <div class="module-detail"><strong>What</strong><p>A pipeline connects code review, tests, image creation, deployment configuration, rollout, and verification.</p></div>
-                <div class="module-detail"><strong>Why</strong><p>Seeing the full path makes hand-offs and failure points clear; automate one step at a time.</p></div>
-                <div class="module-detail how-detail"><strong>Try it</strong><p>Open a PR → test → build and tag an image → update Git → sync with Argo CD → check health and metrics.</p></div>
-                <a class="doc-link" href="https://dora.dev/capabilities/continuous-integration/" target="_blank" rel="noopener noreferrer">DORA: continuous integration <span>↗</span></a>
-                <a class="doc-link doc-link-secondary" href="https://docs.github.com/en/actions" target="_blank" rel="noopener noreferrer">GitHub Actions reference <span>↗</span></a>
-              </article>
-            </div>
-            <div class="empty-state" id="empty-state" hidden><span>⌕</span><strong>No matching topics yet</strong><p>Try a different search or pick another category.</p></div>
-          </section>
-
-          <section class="reference-banner" id="references">
-            <div class="reference-icon">✳</div>
-            <div><div class="eyebrow eyebrow-dark">LEARN FROM THE SOURCE</div><h2>Official docs, not guesswork.</h2><p>Each module links directly to the project documentation or a recognized DevOps research resource. Use it as your source of truth as tools evolve.</p></div>
-            <a class="button button-primary" href="https://kubernetes.io/docs/home/" target="_blank" rel="noopener noreferrer">Open Kubernetes docs <span>↗</span></a>
-          </section>
-          <footer class="page-footer"><span>Made for curious builders <span class="footer-heart">♥</span></span><span>Learn it. Build it. Ship it.</span></footer>
-        </div>
-      </main>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Incident Tracker</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script>
+    // Set the theme before the page draws, so it never flashes light then dark.
+    // Saved choice first; otherwise follow the operating system's setting.
+    document.documentElement.dataset.theme = localStorage.getItem("theme") ||
+      (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Incident Tracker</h1>
+      <p class="subtitle">Failures on the EKS platform: pods, jobs, deploys, pipelines</p>
     </div>
-  </body>
+    <nav class="ops-links" aria-label="Operational endpoints">
+      <a href="/health" target="_blank" rel="noopener" title="Liveness probe: is the process alive?">Health</a>
+      <a href="/ready" target="_blank" rel="noopener" title="Readiness probe: can this pod serve traffic (database reachable)?">Ready</a>
+      <a href="/metrics" target="_blank" rel="noopener" id="metrics-link" title="Prometheus metrics (hidden in prod)">Metrics</a>
+      <button type="button" class="theme-toggle" id="theme-toggle" title="Switch light / dark mode">🌙 Dark</button>
+      <span class="env" id="env-badge" title="Environment and version from /health">…</span>
+    </nav>
+  </header>
+
+  <main>
+    <section class="stats" aria-label="Summary">
+      <div class="stat"><span class="stat-value" id="stat-open">–</span><span class="stat-label">Open</span></div>
+      <div class="stat p1"><span class="stat-value" id="stat-p1">–</span><span class="stat-label">Open P1</span></div>
+      <div class="stat"><span class="stat-value" id="stat-investigating">–</span><span class="stat-label">Investigating</span></div>
+      <div class="stat"><span class="stat-value" id="stat-resolved">–</span><span class="stat-label">Resolved</span></div>
+      <div class="stat"><span class="stat-value" id="stat-cancelled">–</span><span class="stat-label">Cancelled</span></div>
+    </section>
+
+    <section class="toolbar">
+      <label>Status
+        <select id="filter-status">
+          <option value="">All</option>
+          <option value="open">Open</option>
+          <option value="investigating">Investigating</option>
+          <option value="resolved">Resolved</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+      </label>
+      <label>Severity
+        <select id="filter-severity">
+          <option value="">All</option>
+          <option>P1</option><option>P2</option><option>P3</option><option>P4</option>
+        </select>
+      </label>
+      <label>Environment
+        <select id="filter-environment">
+          <option value="">All</option>
+          <option value="prod">prod</option>
+          <option value="dev">dev</option>
+        </select>
+      </label>
+      <button class="primary" id="new-incident-btn">+ New incident</button>
+    </section>
+
+    <div class="layout">
+      <section class="list" aria-label="Incidents">
+        <table>
+          <thead>
+            <tr><th>#</th><th>Sev</th><th>Title</th><th>Service</th><th>Env</th><th>Status</th><th>Opened</th></tr>
+          </thead>
+          <tbody id="incident-rows"></tbody>
+        </table>
+        <p class="empty" id="empty-msg" hidden>No incidents match these filters.</p>
+      </section>
+
+      <aside class="detail" id="detail" hidden>
+        <button class="close" id="detail-close" aria-label="Close">×</button>
+        <div id="detail-body"></div>
+      </aside>
+    </div>
+  </main>
+
+  <dialog id="new-dialog">
+    <form id="new-form" method="dialog">
+      <h2>New incident</h2>
+      <label>Title<input name="title" required maxlength="200" placeholder="e.g. incident-api pods in CrashLoopBackOff"></label>
+      <label>Description<textarea name="description" rows="3" placeholder="What is failing, since when, impact"></textarea></label>
+      <div class="row">
+        <label>Severity
+          <select name="severity"><option>P1</option><option selected>P2</option><option>P3</option><option>P4</option></select>
+        </label>
+        <label>Environment
+          <select name="environment"><option>prod</option><option>dev</option></select>
+        </label>
+      </div>
+      <div class="row">
+        <label>Service<input name="service" required maxlength="100" placeholder="incident-api"></label>
+        <label>Your name<input name="created_by" required maxlength="100" placeholder="oncall-engineer"></label>
+      </div>
+      <p class="form-error" id="new-error"></p>
+      <div class="actions">
+        <button type="button" id="new-cancel">Cancel</button>
+        <button class="primary" type="submit">Create</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/static/app.js"></script>
+</body>
 </html>

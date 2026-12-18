@@ -1,10 +1,12 @@
 __pycache__/
 .pytest_cache/
 .venv/
+# Local SQLite database (quick runs without Docker)
+*.db
+instance/
 venv/
 *.py[cod]
 .env
-/docs/
 
 # Terraform: never commit state (can hold secrets) or provider binaries
 .terraform/
