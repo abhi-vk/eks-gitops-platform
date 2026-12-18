@@ -1,0 +1,19 @@
+# BASELINE for comparison only. Not used for deployment.
+#
+# A typical first Dockerfile, kept so the image-size and CVE numbers in the
+# README can be reproduced. Compare it with ./Dockerfile (the one we ship):
+#   - full python:3.12 base image (Debian with compilers and many OS packages)
+#   - single stage, pip cache kept
+#   - runs as root
+#   - Flask development server instead of gunicorn
+#
+# Build:  docker build -f Dockerfile.baseline -t incident-tracker:baseline .
+
+FROM python:3.12
+
+WORKDIR /app
+COPY . .
+RUN pip install -r requirements.txt
+
+EXPOSE 8000
+CMD ["flask", "--app", "app.main", "run", "--host", "0.0.0.0", "--port", "8000"]
