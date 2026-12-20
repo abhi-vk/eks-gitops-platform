@@ -66,7 +66,9 @@ flowchart TB
 | **S3** | Cheap, durable file storage for attachments | Files on pod disks disappear when a pod restarts |
 | **Security groups** | RDS accepts connections **only from the EKS nodes** on port 5432 | DB reachable from anything in the VPC |
 
-**Cost control:** the AWS stack costs roughly $0.30/hour while running. It's created with `terraform apply` for a working session and removed with `terraform destroy` afterwards. An AWS Budgets email alert is set at $5. Day-to-day development happens locally (docker-compose, kind) for free.
+**EKS setup:** Kubernetes 1.37, one managed node group of 2 × `c7i-flex.large` (2 vCPU, 4 GB, up to 29 pods each), one node per AZ. `t3.medium` was the first choice, but this account's AWS free plan only allows certain instance types and refused it.
+
+**Cost control:** the AWS stack costs roughly $0.41/hour while running (EKS control plane $0.10, two nodes $0.22, NAT $0.06, RDS $0.03). It's created with `terraform apply` for a working session and removed with `terraform destroy` afterwards. An AWS Budgets email alert is set at $5. Day-to-day development happens locally (docker-compose, kind) for free.
 
 ---
 
@@ -141,12 +143,13 @@ flowchart LR
 **Terraform state** is split so a mistake in dev can never touch prod:
 
 ```
-infra/envs/shared   VPC, EKS cluster, ECR, RDS instance   (own state file)
-infra/envs/dev      dev bucket, dev IAM role, dev secret  (own state file)
-infra/envs/prod     prod bucket, prod IAM role, prod secret (own state file)
+infra/bootstrap     S3 bucket that holds the state files   (local state, built once)
+infra/envs/shared   VPC, EKS cluster, ECR, RDS instance    (own state file)    built
+infra/envs/dev      dev bucket, dev IAM role, dev secret   (own state file)    stage 6
+infra/envs/prod     prod bucket, prod IAM role, prod secret (own state file)   stage 6
 ```
 
-State lives in an S3 backend with locking, so two `terraform apply` runs can't corrupt it.
+State lives in an S3 bucket (versioned, encrypted) with Terraform's native S3 lock file (`use_lockfile`), so two `terraform apply` runs can't corrupt it.
 
 **Honest trade-off:** real companies usually give prod its own cluster or AWS account. This project shares one cluster with separate namespaces, databases, buckets and IAM roles, to keep the AWS bill small. The isolation is enforced by IAM and namespaces, and the design moves to separate clusters by adding one more `envs/` folder.
 
@@ -205,7 +208,14 @@ Installed with the **kube-prometheus-stack** Helm chart (Prometheus, Alertmanage
 
 ### Stretch goal
 
-Alertmanager can also send a webhook to `POST /api/v1/incidents` with `source: alertmanager`, so a crash-looping pod **opens an incident automatically**. The app already supports the `source` field.
+Alertmanager can also send every alert to the app, so a crash-looping pod **opens an incident automatically**. Slack stays the alarm; the app becomes the record.
+
+The data model is ready (`source` = `manual` or `alertmanager`, and alert-created incidents can't be edited by hand), but the receiving endpoint is still to be built. Alertmanager posts its own fixed JSON (`status`, `alerts[]` with `labels`, `annotations`, `fingerprint`), which `POST /api/v1/incidents` can't accept, so stage 7 adds:
+
+- `POST /api/v1/alerts/alertmanager`: translates each alert into an incident (alert name → title, labels → severity, environment, service), protected by a shared token.
+- **Deduplication** by the alert's `fingerprint` (new column, migration 0003): a repeat of the same firing alert adds a timeline note instead of a new incident.
+- **Resolved alerts** add a timeline note; the incident stays open until someone records the root cause.
+- A second Alertmanager receiver (webhook) next to Slack.
 
 ---
 
