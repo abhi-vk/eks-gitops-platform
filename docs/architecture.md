@@ -2,7 +2,7 @@
 
 This document explains how the platform is built, how a request and a deploy move through it, how dev and prod are separated, and how failures are detected and alerted to Slack. Each section says **what problem a piece solves and what breaks without it**.
 
-Status: the application (stage 1) is built. Stages 2–7 follow this design.
+Status: the application (stage 1) and the Terraform infrastructure (stage 2) are built. Stages 3–7 follow this design.
 
 ---
 
