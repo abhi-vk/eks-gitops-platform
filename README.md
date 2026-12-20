@@ -36,7 +36,7 @@ Prometheus ──scrapes /metrics──► Alertmanager ──► Slack
 |---|---|---|
 | 1 | App, production container, docker-compose, tests | ✅ |
 | 2 | Terraform: state bucket, VPC, EKS, ECR, RDS | ✅ |
-| 3 | Helm chart: probes, resources, migration Job | 🔄 in progress |
+| 3 | Helm chart: probes, resources, migration Job (tested on kind) | ✅ |
 | 4 | CI: test → build → Trivy → push to ECR (OIDC) | ⏳ |
 | 5 | CD with Argo CD: dev auto-sync, prod via approved PR | ⏳ |
 | 6 | IRSA, External Secrets, per-environment S3 buckets | ⏳ |
@@ -70,7 +70,7 @@ Dockerfile                  production image (Dockerfile.baseline: comparison on
 infra/bootstrap/            S3 bucket for Terraform state
 infra/envs/shared/          VPC, EKS, ECR, RDS
 docs/                       architecture and application details
-charts/                     Helm chart                     (stage 3)
+charts/incident-tracker/    Helm chart: Deployment, Service, ConfigMap, migration Job
 .github/workflows/          CI pipeline                    (stage 4)
 gitops/                     Argo CD apps and env values    (stage 5)
 ```

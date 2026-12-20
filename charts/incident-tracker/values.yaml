@@ -1,0 +1,135 @@
+# Default values for the incident-tracker chart.
+# These defaults work on a local kind cluster. Each environment (dev, prod)
+# overrides only the keys that differ, in its own values file (stage 5).
+
+replicaCount: 1
+
+image:
+  # Local image built by docker-compose (incident-tracker:local).
+  # On EKS: <account>.dkr.ecr.ap-southeast-2.amazonaws.com/incident-tracker
+  repository: incident-tracker
+  # Never "latest". CI sets this to the git SHA of the build (stage 4).
+  tag: local
+  pullPolicy: IfNotPresent
+
+nameOverride: ""
+fullnameOverride: ""
+
+# The pod's identity in Kubernetes. In stage 6, IRSA adds an annotation here
+# (eks.amazonaws.com/role-arn) so the pod gets AWS credentials for S3.
+serviceAccount:
+  create: true
+  # The app never calls the Kubernetes API, so don't mount a Kubernetes token
+  # into the pod. (IRSA mounts its own AWS token, so it still works.)
+  automount: false
+  annotations: {}
+  name: ""
+
+podAnnotations: {}
+podLabels: {}
+
+# Pod-level security: must not run as root. 10001 is the appuser UID created
+# in the Dockerfile.
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  seccompProfile:
+    type: RuntimeDefault
+
+# Container-level security: no privilege escalation, no Linux capabilities,
+# and a read-only filesystem (an attacker can't write files into the image).
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+# The container listens on 8000 (gunicorn in the Dockerfile).
+containerPort: 8000
+
+# Stable internal address in front of the pods: port 80 -> container 8000.
+service:
+  type: ClusterIP
+  port: 80
+
+# External access. Off for now; on EKS the AWS Load Balancer Controller turns
+# an Ingress with className "alb" into an Application Load Balancer.
+ingress:
+  enabled: false
+  className: alb
+  annotations: {}
+  hosts:
+    - host: incident-tracker.local
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+
+# requests = what the scheduler reserves for the pod on a node.
+# limits   = the most it may use. Over the memory limit, the container is
+#            killed (OOMKilled); over the CPU limit, it is slowed down.
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+
+# Liveness: "is the process alive?" /health checks nothing external.
+# Fails 3 times in a row -> Kubernetes restarts the container.
+livenessProbe:
+  httpGet:
+    path: /health
+    port: http
+  initialDelaySeconds: 10
+  periodSeconds: 20
+  timeoutSeconds: 3
+  failureThreshold: 3
+
+# Readiness: "can this pod serve traffic?" /ready checks the database.
+# Fails -> the pod is taken out of the Service (no restart).
+readinessProbe:
+  httpGet:
+    path: /ready
+    port: http
+  initialDelaySeconds: 5
+  periodSeconds: 10
+  timeoutSeconds: 3
+  failureThreshold: 3
+
+# App settings that are NOT secret. Each key becomes an environment variable
+# (app/config.py reads them). Turned into a ConfigMap in a later step.
+config:
+  APP_ENV: local
+  AWS_REGION: ap-southeast-2
+  S3_BUCKET: incident-attachments
+  MAX_UPLOAD_MB: "5"
+
+# The database connection string IS secret, so it never goes in values or Git.
+# The chart only names an existing Kubernetes Secret to read it from:
+#   kind: created by hand with kubectl
+#   EKS:  created by External Secrets from AWS Secrets Manager (stage 6)
+database:
+  existingSecret: incident-tracker-db
+  secretKey: DATABASE_URL
+
+# Migration Job (alembic upgrade head), run by Helm before the new pods start.
+migration:
+  enabled: true
+  # Retry once, then fail the deploy (a broken migration won't fix itself).
+  backoffLimit: 1
+  # Give up after 5 minutes, e.g. if the database is unreachable.
+  activeDeadlineSeconds: 300
+
+# readOnlyRootFilesystem blocks all writes, but gunicorn needs a writable
+# /tmp for its worker heartbeat file. emptyDir = an empty scratch folder that
+# lives as long as the pod.
+volumes:
+  - name: tmp
+    emptyDir: {}
+volumeMounts:
+  - name: tmp
+    mountPath: /tmp

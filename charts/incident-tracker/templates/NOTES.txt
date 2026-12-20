@@ -1,0 +1,19 @@
+Incident Tracker {{ .Values.image.tag }} is installed as release "{{ .Release.Name }}" in namespace "{{ .Release.Namespace }}".
+
+{{- if .Values.ingress.enabled }}
+
+Open it at:
+{{- range $host := .Values.ingress.hosts }}
+  {{- range .paths }}
+  http{{ if $.Values.ingress.tls }}s{{ end }}://{{ $host.host }}{{ .path }}
+  {{- end }}
+{{- end }}
+{{- else }}
+
+Open it locally through the Service:
+  kubectl --namespace {{ .Release.Namespace }} port-forward svc/{{ include "incident-tracker.fullname" . }} 8080:{{ .Values.service.port }}
+Then visit http://127.0.0.1:8080
+{{- end }}
+
+Check the pods:
+  kubectl --namespace {{ .Release.Namespace }} get pods -l app.kubernetes.io/instance={{ .Release.Name }}

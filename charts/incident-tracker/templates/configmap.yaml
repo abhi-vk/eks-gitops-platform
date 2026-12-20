@@ -1,0 +1,12 @@
+# Non-secret app settings from values.config. The Deployment loads every key
+# as an environment variable (envFrom). Secrets never go here.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "incident-tracker.fullname" . }}
+  labels:
+    {{- include "incident-tracker.labels" . | nindent 4 }}
+data:
+  {{- range $key, $value := .Values.config }}
+  {{ $key }}: {{ $value | quote }}
+  {{- end }}
