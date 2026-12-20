@@ -66,7 +66,7 @@ flowchart TB
 | **S3** | Cheap, durable file storage for attachments | Files on pod disks disappear when a pod restarts |
 | **Security groups** | RDS accepts connections **only from the EKS nodes** on port 5432 | DB reachable from anything in the VPC |
 
-**Cost control:** the AWS stack costs roughly $0.30/hour while running. It's created with `terraform apply` for a working session and removed with `terraform destroy` afterwards. Budget alerts are set at $10, $25 and $50. Day-to-day development happens locally (docker-compose, kind) for free.
+**Cost control:** the AWS stack costs roughly $0.30/hour while running. It's created with `terraform apply` for a working session and removed with `terraform destroy` afterwards. An AWS Budgets email alert is set at $5. Day-to-day development happens locally (docker-compose, kind) for free.
 
 ---
 
