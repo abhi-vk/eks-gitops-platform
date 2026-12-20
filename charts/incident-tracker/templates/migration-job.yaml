@@ -1,0 +1,70 @@
+{{- if .Values.migration.enabled }}
+# Database migration: runs `alembic upgrade head` BEFORE the new pods start.
+#
+# It's a Helm hook (pre-install, pre-upgrade): Helm runs this Job first and
+# waits for it. If it fails, the install/upgrade stops and the old version
+# keeps running. Argo CD treats these hooks as its PreSync phase (stage 5).
+#
+# Hooks run before the chart's normal resources exist, so this Job must not
+# depend on them: no ConfigMap, and the namespace's default ServiceAccount
+# instead of the chart's. It only needs DATABASE_URL, from the Secret that
+# exists before the chart is installed.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "incident-tracker.fullname" . }}-migrate
+  labels:
+    {{- include "incident-tracker.labels" . | nindent 4 }}
+    app.kubernetes.io/component: migration
+  annotations:
+    "helm.sh/hook": pre-install,pre-upgrade
+    # Delete the previous Job before creating a new one (Job specs can't be
+    # changed in place). Delete it after success; keep it after a failure,
+    # so `kubectl logs job/...` shows what went wrong.
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: {{ .Values.migration.backoffLimit }}
+  activeDeadlineSeconds: {{ .Values.migration.activeDeadlineSeconds }}
+  template:
+    metadata:
+      # Deliberately NOT the selectorLabels: the Service selects pods by
+      # name + instance, and it must never send user traffic to this pod.
+      labels:
+        app.kubernetes.io/instance: {{ .Release.Name }}
+        app.kubernetes.io/component: migration
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      {{- with .Values.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: migrate
+          # Same image as the app, so the migrations always match this version.
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["alembic", "upgrade", "head"]
+          {{- with .Values.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.database.existingSecret }}
+                  key: {{ .Values.database.secretKey }}
+          {{- with .Values.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.volumeMounts }}
+          volumeMounts:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+      {{- with .Values.volumes }}
+      volumes:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+{{- end }}
