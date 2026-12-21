@@ -101,7 +101,7 @@ readinessProbe:
   failureThreshold: 3
 
 # App settings that are NOT secret. Each key becomes an environment variable
-# (app/config.py reads them). Turned into a ConfigMap in a later step.
+# (app/config.py reads them) through the ConfigMap in templates/configmap.yaml.
 config:
   APP_ENV: local
   AWS_REGION: ap-southeast-2
