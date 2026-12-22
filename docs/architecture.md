@@ -119,7 +119,8 @@ flowchart LR
 |---|---|
 | **Tag = git SHA**, never `latest` | You always know exactly which code is running, and a rollback is just the previous tag |
 | **Trivy scan blocks the pipeline** | Known-vulnerable images never reach the registry |
-| **CI logs in to AWS with OIDC** | GitHub gets short-lived AWS credentials per run. No AWS keys stored in GitHub secrets |
+| **CI logs in to AWS with OIDC** | GitHub gets short-lived AWS credentials per run. No AWS keys stored in GitHub secrets. The role trusts only this repo's `main` branch, matched on immutable owner/repo IDs (`repo:abhi-vk@97803980/eks-gitops-platform@1457752884:ref:refs/heads/main`), so PRs, other branches and a re-created repo with the same name can't assume it |
+| **Build once, push the scanned image** | The `image` job hands its exact image to the `push` job as an artifact, so what Trivy scanned is what ships. `push` runs only on `main` and is the only job allowed an OIDC token |
 | **CI doesn't touch the cluster** | CI only changes Git. Argo CD, inside the cluster, pulls changes. The cluster's credentials never leave it (pull model) |
 | **Dev auto-syncs, prod needs a PR** | Fast feedback in dev, while every prod change is reviewed and recorded in Git |
 | **Rollback = `git revert`** | Argo CD puts the cluster back to whatever Git says. Git history is the deploy history |
@@ -144,6 +145,7 @@ flowchart LR
 
 ```
 infra/bootstrap     S3 bucket that holds the state files   (local state, built once)
+infra/github-oidc   GitHub OIDC provider, CI push role     (own state file)    built once, never destroyed
 infra/envs/shared   VPC, EKS cluster, ECR, RDS instance    (own state file)    built
 infra/envs/dev      dev bucket, dev IAM role, dev secret   (own state file)    stage 6
 infra/envs/prod     prod bucket, prod IAM role, prod secret (own state file)   stage 6

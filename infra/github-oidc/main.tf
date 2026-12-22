@@ -22,7 +22,7 @@ resource "aws_iam_role" "github_actions" {
           "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
           # The key line: only this repo, only the main branch.
           # Without it, any GitHub repo in the world could assume this role.
-          "token.actions.githubusercontent.com:sub" = "repo:${var.github_repo}:ref:refs/heads/main"
+          "token.actions.githubusercontent.com:sub" = "repo:${var.github_owner}@${var.github_owner_id}/${var.github_repo_name}@${var.github_repo_id}:ref:refs/heads/main"
         }
       }
     }]
@@ -56,6 +56,10 @@ resource "aws_iam_role_policy" "ecr_push" {
           "ecr:UploadLayerPart",
           "ecr:CompleteLayerUpload",
           "ecr:PutImage",
+          # Read a manifest: Docker's containerd image store pushes the image's
+          # manifest, then HEAD-checks it before pushing the index on top.
+          # Without this the push fails with "HEAD .../manifests/sha256:... 403".
+          "ecr:BatchGetImage",
         ]
         Resource = "arn:aws:ecr:${var.region}:${data.aws_caller_identity.current.account_id}:repository/${var.ecr_repo_name}"
       }

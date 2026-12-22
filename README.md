@@ -37,7 +37,7 @@ Prometheus ──scrapes /metrics──► Alertmanager ──► Slack
 | 1 | App, production container, docker-compose, tests | ✅ |
 | 2 | Terraform: state bucket, VPC, EKS, ECR, RDS | ✅ |
 | 3 | Helm chart: probes, resources, migration Job (tested on kind) | ✅ |
-| 4 | CI: test → build → Trivy → push to ECR (OIDC) | ⏳ |
+| 4 | CI: test → build → Trivy → push to ECR (OIDC) | ✅ |
 | 5 | CD with Argo CD: dev auto-sync, prod via approved PR | ⏳ |
 | 6 | IRSA, External Secrets, per-environment S3 buckets | ⏳ |
 | 7 | Monitoring: Prometheus, Grafana, Alertmanager → Slack | ⏳ |
@@ -57,6 +57,7 @@ Build the AWS stack (Terraform ≥ 1.10, AWS CLI configured):
 
 ```powershell
 cd infra/bootstrap;   terraform init; terraform apply   # once: state bucket
+cd ../github-oidc;    terraform init; terraform apply   # once: GitHub OIDC provider + CI push role
 cd ../envs/shared;    terraform init; terraform apply   # VPC, EKS, ECR, RDS (~20 min)
 aws eks update-kubeconfig --region ap-southeast-2 --name eks-gitops
 terraform destroy                                       # when done
@@ -68,6 +69,7 @@ terraform destroy                                       # when done
 app/, migrations/, tests/   Flask app, Alembic migrations, pytest suite
 Dockerfile                  production image (Dockerfile.baseline: comparison only)
 infra/bootstrap/            S3 bucket for Terraform state
+infra/github-oidc/          GitHub OIDC provider + IAM role CI uses to push to ECR
 infra/envs/shared/          VPC, EKS, ECR, RDS
 docs/                       architecture and application details
 charts/incident-tracker/    Helm chart: Deployment, Service, ConfigMap, migration Job
