@@ -61,3 +61,63 @@ jobs:
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: "1"
+
+      # Main only: hand the scanned image to the push job. Jobs run on separate
+      # machines, so the image is saved to a file and uploaded as an artifact.
+      # Build once, push that same image: what was scanned is what ships.
+      - name: Save the image to a file
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: docker save incident-tracker:${{ github.sha }} -o image.tar
+
+      - name: Upload the image for the push job
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v7
+        with:
+          name: image
+          path: image.tar
+          retention-days: 1 # only needed for a few minutes
+
+  push:
+    # Only after tests + scan pass, and only for merged code on main.
+    # The IAM role's trust policy also only accepts tokens from main.
+    needs: image
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Only this job may ask GitHub for an OIDC token.
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AWS_REGION: ap-southeast-2
+      # Not a secret: useless without a GitHub token from this repo's main branch.
+      AWS_ROLE_ARN: arn:aws:iam::179923444604:role/github-actions-ecr-push
+    steps:
+      - name: Download the scanned image
+        uses: actions/download-artifact@v8
+        with:
+          name: image
+
+      - name: Load the image into Docker
+        run: docker load -i image.tar
+
+      # OIDC: swap GitHub's token for AWS credentials that expire in 1 hour.
+      # Pinned to a commit SHA, like Trivy: this step handles credentials.
+      - name: Get AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ env.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      # docker login to ECR (uses ecr:GetAuthorizationToken).
+      - name: Log in to ECR
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@4e2d8e39d7a39068ab482ed3757ebcfbe06f5e47 # v2.2.1
+
+      # Tag = git SHA. The ECR repo is IMMUTABLE, so this tag can never be overwritten.
+      - name: Push the image to ECR
+        env:
+          IMAGE: ${{ steps.ecr.outputs.registry }}/incident-tracker:${{ github.sha }}
+        run: |
+          docker tag incident-tracker:${{ github.sha }} "$IMAGE"
+          docker push "$IMAGE"
