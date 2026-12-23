@@ -1,0 +1,29 @@
+# Tells Argo CD what to deploy to dev, and where.
+# Applied once by hand: kubectl apply -f gitops/apps/dev.yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: incident-tracker-dev
+  namespace: argocd # Application objects live next to Argo CD, not next to the app
+spec:
+  project: default
+
+  # FROM: which repo, branch and chart to read.
+  source:
+    repoURL: https://github.com/abhi-vk/eks-gitops-platform.git # public, so no login needed
+    targetRevision: main
+    path: charts/incident-tracker
+    helm:
+      valueFiles:
+        - /gitops/dev/values.yaml # leading "/" = start from the repo root
+
+  # TO: which cluster and namespace to deploy into.
+  destination:
+    server: https://kubernetes.default.svc # the cluster Argo CD itself runs in
+    namespace: dev
+
+  # Dev deploys without anyone clicking Sync.
+  syncPolicy:
+    automated:
+      prune: true    # removed from Git -> removed from the cluster
+      selfHeal: true # changed by hand in the cluster -> put back to match Git
