@@ -1,0 +1,10 @@
+# Dev settings: only what differs from charts/incident-tracker/values.yaml.
+# Changing this file on main is what deploys to dev.
+
+image:
+  repository: 179923444604.dkr.ecr.ap-southeast-2.amazonaws.com/incident-tracker
+  # Git SHA of the build to run. Quoted, so YAML always reads it as text.
+  tag: "7135024ee012508143186811f7e43ddba33002bd"
+
+config:
+  APP_ENV: dev # shown by /health
