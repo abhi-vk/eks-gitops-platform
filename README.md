@@ -38,7 +38,7 @@ Prometheus ──scrapes /metrics──► Alertmanager ──► Slack
 | 2 | Terraform: state bucket, VPC, EKS, ECR, RDS | ✅ |
 | 3 | Helm chart: probes, resources, migration Job (tested on kind) | ✅ |
 | 4 | CI: test → build → Trivy → push to ECR (OIDC) | ✅ |
-| 5 | CD with Argo CD: dev auto-sync, prod via approved PR | ⏳ |
+| 5 | CD with Argo CD: dev auto-sync and self-heal (tested on kind) ✅ · next: CI image-tag bump, prod via approved PR, run on EKS | 🔄 |
 | 6 | IRSA, External Secrets, per-environment S3 buckets | ⏳ |
 | 7 | Monitoring: Prometheus, Grafana, Alertmanager → Slack | ⏳ |
 
