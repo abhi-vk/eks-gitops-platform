@@ -8,3 +8,9 @@ image:
 
 config:
   APP_ENV: dev # shown by /health
+
+
+# ROLLBACK TEST: wrong on purpose, will be reverted
+readinessProbe:
+  httpGet:
+    path: /does-not-exist
