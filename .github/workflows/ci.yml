@@ -6,8 +6,23 @@ on:
     branches: [main]
   push:
     branches: [main]
+    # These files aren't in the image, so a merge that only touches them needs
+    # no new build. It also protects rollbacks: reverting a tag in gitops/ must
+    # not trigger a build that puts the newest tag straight back.
+    paths-ignore:
+      - "gitops/**"
+      - "charts/**"
+      - "infra/**"
+      - "docs/**"
+      - "**.md"
 
-# Least privilege: this workflow only needs to read the code.
+# One run at a time per branch, so an older build can't finish last and
+# overwrite a newer tag. On PRs, a new push cancels the outdated run.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Least privilege: read-only by default. Jobs that need more ask for it below.
 permissions:
   contents: read
 
@@ -121,3 +136,41 @@ jobs:
         run: |
           docker tag incident-tracker:${{ github.sha }} "$IMAGE"
           docker push "$IMAGE"
+
+  deploy-dev:
+    # CD for dev: write the new tag into Git. Argo CD sees the commit and deploys.
+    # CI never talks to the cluster, so it needs no cluster credentials.
+    # Runs only after the image is in ECR, so Git never names a missing image.
+    needs: push
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Only this job may write to the repo.
+    permissions:
+      contents: write
+    steps:
+      # Newest main, not the commit that started this run: main may have moved on.
+      - name: Check out main
+        uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Write the new tag into the dev values
+        run: |
+          sed -i -E "s|^(  tag: ).*|\1\"${GITHUB_SHA}\"|" gitops/dev/values.yaml
+          # sed succeeds even if it changed nothing, so check the result.
+          grep -qxF "  tag: \"${GITHUB_SHA}\"" gitops/dev/values.yaml
+          git diff
+
+      # No loop: GitHub doesn't start workflows for commits pushed with the
+      # built-in GITHUB_TOKEN (and gitops/ is in paths-ignore above).
+      - name: Commit and push
+        run: |
+          if git diff --quiet; then
+            echo "Dev already uses this tag."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Deploy ${GITHUB_SHA::7} to dev"
+          git push
