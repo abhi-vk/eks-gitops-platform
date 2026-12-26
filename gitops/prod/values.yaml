@@ -1,0 +1,12 @@
+# Prod settings: only what differs from charts/incident-tracker/values.yaml.
+# CI never edits this file. A release = a PR that changes the tag below.
+
+replicaCount: 2 # one pod can fail and the app still answers
+
+image:
+  repository: 179923444604.dkr.ecr.ap-southeast-2.amazonaws.com/incident-tracker
+  # Same image that already ran in dev. Never rebuilt for prod.
+  tag: "57105bf966dd18a91d863d16cbc49d614a3452d5"
+
+config:
+  APP_ENV: prod # shown by /health

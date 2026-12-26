@@ -1,0 +1,31 @@
+# Tells Argo CD what to deploy to prod, and where.
+# Applied once by hand: kubectl apply -f gitops/apps/prod.yaml
+# Before that, the prod namespace, database and Secret must exist: the
+# migration Job runs first in every full sync and needs all three.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: incident-tracker-prod
+  namespace: argocd # Application objects live next to Argo CD, not next to the app
+spec:
+  project: default
+
+  # FROM: same repo, branch and chart as dev. Only the values file differs.
+  source:
+    repoURL: https://github.com/abhi-vk/eks-gitops-platform.git # public, so no login needed
+    targetRevision: main
+    path: charts/incident-tracker
+    helm:
+      valueFiles:
+        - /gitops/prod/values.yaml # leading "/" = start from the repo root
+
+  # TO: which cluster and namespace to deploy into.
+  destination:
+    server: https://kubernetes.default.svc # the cluster Argo CD itself runs in
+    namespace: prod
+
+  # The PR is the approval. Once it is merged, Argo CD deploys without a click.
+  syncPolicy:
+    automated:
+      prune: false   # removed from Git -> only marked OutOfSync, a person deletes it
+      selfHeal: true # changed by hand in the cluster -> put back to match Git
