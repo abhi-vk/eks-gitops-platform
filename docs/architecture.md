@@ -2,7 +2,7 @@
 
 This document explains how the platform is built, how a request and a deploy move through it, how dev and prod are separated, and how failures are detected and alerted to Slack. Each section says **what problem a piece solves and what breaks without it**.
 
-Status: the application (stage 1), the Terraform infrastructure (stage 2) and the Helm chart (stage 3, tested on a local kind cluster) are built. Stages 4–7 follow this design.
+Status: stages 1–5 are built: the application, the Terraform infrastructure, the Helm chart, CI, and Argo CD deploying dev and prod on EKS. Stages 6–7 follow this design.
 
 ---
 
